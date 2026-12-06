@@ -29,14 +29,14 @@ class secondwindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit secondwindow(int userId, QString userLogin, QWidget *parent = nullptr);
+    explicit secondwindow(int userId, QString userLogin, QWidget* parent = nullptr);
     ~secondwindow();
 
 private slots:
     void on_pushButton_clicked();
     void on_reload_clicked();
     void on_reload_2_clicked();
-    void on_list_itemDoubleClicked(QListWidgetItem *item);
+    void on_list_itemDoubleClicked(QListWidgetItem* item);
     void on_search_cliked();
     void on_save_limit_clicked();
     void on_reload_limits_clicked();

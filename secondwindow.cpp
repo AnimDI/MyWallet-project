@@ -1021,7 +1021,8 @@ void secondwindow::on_reload_clicked()
 
         QListWidgetItem* item = new QListWidgetItem();
         item->setData(Qt::UserRole, id);
-        QString text = who+": Дата: " + date + " Сумма: " + QString::number(summ) + " Комментарий: " + comment + " Категория: " + category;
+        QString text = "Дата: " + date + " Сумма: " + QString::number(summ) +
+                       " Комментарий: " + comment + " Категория: " + category;
         if (m_walletId > 0 && !who.isEmpty())
             text += "  Кто: " + who;
         item->setText(text);

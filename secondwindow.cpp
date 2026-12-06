@@ -195,22 +195,27 @@ secondwindow::secondwindow(int userId, QString userLogin, QWidget* parent)
     query.exec("CREATE TABLE IF NOT EXISTS spending(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, summ DOUBLE, type BOOLEAN, date TEXT, comment TEXT, category TEXT, wallet_id INTEGER);");
     query.exec("ALTER TABLE spending ADD COLUMN wallet_id INTEGER");
     query.exec("CREATE TABLE IF NOT EXISTS categories("
-               "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-               "user_id INTEGER, "
-               "name TEXT, "
-               "code TEXT, "
-               "UNIQUE(user_id, code));");
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "user_id INTEGER, "
+        "name TEXT, "
+        "code TEXT, "
+        "UNIQUE(user_id, code));");
     query.exec("CREATE TABLE IF NOT EXISTS limits(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER,summ DOUBLE, category TEXT, UNIQUE(user_id,category))");
     query.exec("CREATE TABLE IF NOT EXISTS reminder(user_id INTEGER PRIMARY KEY, enabled INTEGER, remind_time TEXT);");
     query.exec("CREATE TABLE IF NOT EXISTS wallets("
-               "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-               "name TEXT NOT NULL, "
-               "owner_id INTEGER NOT NULL, "
-               "invite_token TEXT NOT NULL UNIQUE);");
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "name TEXT NOT NULL, "
+        "owner_id INTEGER NOT NULL, "
+        "invite_token TEXT NOT NULL UNIQUE);");
     query.exec("CREATE TABLE IF NOT EXISTS wallet_members("
-               "wallet_id INTEGER NOT NULL, "
-               "user_id INTEGER NOT NULL, "
-               "UNIQUE(wallet_id, user_id));");
+        "wallet_id INTEGER NOT NULL, "
+        "user_id INTEGER NOT NULL, "
+        "UNIQUE(wallet_id, user_id));");
+
+    query.exec("ALTER TABLE wallet_members ADD COLUMN role TEXT DEFAULT 'member'");
+    query.exec("UPDATE wallet_members SET role = 'admin' WHERE EXISTS ("
+        " SELECT 1 FROM wallets w WHERE w.id = wallet_members.wallet_id "
+        " AND w.owner_id = wallet_members.user_id)");
 
     QSqlQuery seed;
     seed.prepare("SELECT COUNT(*) FROM categories WHERE user_id = ?");
@@ -228,7 +233,7 @@ secondwindow::secondwindow(int userId, QString userLogin, QWidget* parent)
                                                          {"Красота", "beauty"},
                                                          {"Транспорт", "transport"},
                                                          {"Остальное", "rest"},
-                                                         };
+        };
         for (const auto& p : defaults) {
             ins.addBindValue(m_userId);
             ins.addBindValue(p.first);
@@ -285,7 +290,8 @@ secondwindow::secondwindow(int userId, QString userLogin, QWidget* parent)
     saveLimitBtn->setStyleSheet(
         "QPushButton { background-color: #2e7d5e; color: white; font-weight: bold; "
         "padding: 8px 18px; border-radius: 8px; } "
-        "QPushButton:hover { background-color: #256b4f; }");
+        "QPushButton:hover { background-color: #256b4f; } "
+        "QPushButton:disabled { background-color: #bdbdbd; }");
 
     formLayout2->addWidget(categoryLabel2);
     formLayout2->addWidget(categoryBoxLimit);
@@ -327,7 +333,7 @@ secondwindow::secondwindow(int userId, QString userLogin, QWidget* parent)
     reminderTime->setDisplayFormat("HH:mm");
     reminderTime->setTime(QTime(21, 0));
     reminderTime->setStyleSheet("QTimeEdit { background-color: white; border: 1px solid #2e7d5e; "
-                                "border-radius: 12px; padding: 4px 8px; min-width: 70px; }");
+        "border-radius: 12px; padding: 4px 8px; min-width: 70px; }");
     reminderTimeLayout->addWidget(reminderTimeLabel);
     reminderTimeLayout->addWidget(reminderTime);
     reminderTimeLayout->addStretch();
@@ -336,10 +342,10 @@ secondwindow::secondwindow(int userId, QString userLogin, QWidget* parent)
     QHBoxLayout* reminderButtonsLayout = new QHBoxLayout();
     saveReminderBtn = new QPushButton("Сохранить", reminderPage);
     saveReminderBtn->setStyleSheet("background-color: #2e7d5e; color: white; "
-                                   "font-size: 13px; font-weight: bold; border-radius: 12px; padding: 6px 16px;");
+        "font-size: 13px; font-weight: bold; border-radius: 12px; padding: 6px 16px;");
     reloadReminderBtn = new QPushButton("Обновить", reminderPage);
     reloadReminderBtn->setStyleSheet("background-color: #2e7d5e; color: white; "
-                                     "font-size: 13px; font-weight: bold; border-radius: 12px; padding: 6px 16px;");
+        "font-size: 13px; font-weight: bold; border-radius: 12px; padding: 6px 16px;");
     reminderButtonsLayout->addWidget(saveReminderBtn);
     reminderButtonsLayout->addWidget(reloadReminderBtn);
     reminderButtonsLayout->addStretch();
@@ -357,65 +363,65 @@ secondwindow::secondwindow(int userId, QString userLogin, QWidget* parent)
     connect(reloadReminderBtn, &QPushButton::clicked, this, &secondwindow::on_reload_reminder_clicked);
 
     familyPage = new QWidget(this);
-    QVBoxLayout *familyLayout = new QVBoxLayout(familyPage);
+    QVBoxLayout* familyLayout = new QVBoxLayout(familyPage);
     familyLayout->setContentsMargins(16, 16, 16, 16);
 
-    QLabel *familyTitle = new QLabel("Семейный кошелёк", familyPage);
+    QLabel* familyTitle = new QLabel("Семейный кошелёк", familyPage);
     familyTitle->setStyleSheet("color: #2e7d5e; font-size: 22px; font-weight: 800;");
     familyLayout->addWidget(familyTitle);
 
-    QLabel *familyHint = new QLabel("Создайте кошелёк и отправьте ссылку партнёру. "
-                                    "Траты выбранного кошелька общие: оба видят один список и баланс.", familyPage);
+    QLabel* familyHint = new QLabel("Создайте кошелёк и отправьте ссылку партнёру. "
+        "Траты выбранного кошелька общие: оба видят один список и баланс.", familyPage);
     familyHint->setWordWrap(true);
     familyHint->setStyleSheet("color: #1a3b2e; font-size: 13px;");
     familyLayout->addWidget(familyHint);
 
-    QHBoxLayout *createLayout = new QHBoxLayout();
-    QLabel *walletNameLabel = new QLabel("Имя кошелька:", familyPage);
+    QHBoxLayout* createLayout = new QHBoxLayout();
+    QLabel* walletNameLabel = new QLabel("Имя кошелька:", familyPage);
     walletNameEdit = new QLineEdit(familyPage);
     walletNameEdit->setPlaceholderText("Например, Семья");
     walletNameEdit->setMinimumWidth(180);
     walletNameEdit->setStyleSheet("QLineEdit { background-color: white; border: 1px solid #2e7d5e; "
-                                  "border-radius: 12px; padding: 6px 10px; }");
-    QPushButton *createWalletBtn = new QPushButton("Создать", familyPage);
+        "border-radius: 12px; padding: 6px 10px; }");
+    QPushButton* createWalletBtn = new QPushButton("Создать", familyPage);
     createWalletBtn->setStyleSheet("background-color: #2e7d5e; color: white; font-weight: bold; "
-                                   "border-radius: 12px; padding: 6px 16px;");
+        "border-radius: 12px; padding: 6px 16px;");
     createLayout->addWidget(walletNameLabel);
     createLayout->addWidget(walletNameEdit);
     createLayout->addWidget(createWalletBtn);
     createLayout->addStretch();
     familyLayout->addLayout(createLayout);
 
-    QHBoxLayout *linkLayout = new QHBoxLayout();
-    QLabel *linkLabel = new QLabel("Ссылка:", familyPage);
+    QHBoxLayout* linkLayout = new QHBoxLayout();
+    QLabel* linkLabel = new QLabel("Ссылка:", familyPage);
     inviteLinkEdit = new QLineEdit(familyPage);
     inviteLinkEdit->setReadOnly(true);
     inviteLinkEdit->setPlaceholderText("Появится после создания кошелька");
     inviteLinkEdit->setStyleSheet("QLineEdit { background-color: white; border: 1px solid #2e7d5e; "
-                                  "border-radius: 12px; padding: 6px 10px; }");
-    QPushButton *copyLinkBtn = new QPushButton("Копировать", familyPage);
+        "border-radius: 12px; padding: 6px 10px; }");
+    QPushButton* copyLinkBtn = new QPushButton("Копировать", familyPage);
     copyLinkBtn->setStyleSheet("background-color: #2e7d5e; color: white; font-weight: bold; "
-                               "border-radius: 12px; padding: 6px 16px;");
+        "border-radius: 12px; padding: 6px 16px;");
     linkLayout->addWidget(linkLabel);
     linkLayout->addWidget(inviteLinkEdit, 1);
     linkLayout->addWidget(copyLinkBtn);
     familyLayout->addLayout(linkLayout);
 
-    QHBoxLayout *joinLayout = new QHBoxLayout();
-    QLabel *joinLabel = new QLabel("Присоединиться:", familyPage);
+    QHBoxLayout* joinLayout = new QHBoxLayout();
+    QLabel* joinLabel = new QLabel("Присоединиться:", familyPage);
     joinLinkEdit = new QLineEdit(familyPage);
     joinLinkEdit->setPlaceholderText("Вставьте ссылку-приглашение");
     joinLinkEdit->setStyleSheet("QLineEdit { background-color: white; border: 1px solid #2e7d5e; "
-                                "border-radius: 12px; padding: 6px 10px; }");
-    QPushButton *joinWalletBtn = new QPushButton("Войти по ссылке", familyPage);
+        "border-radius: 12px; padding: 6px 10px; }");
+    QPushButton* joinWalletBtn = new QPushButton("Войти по ссылке", familyPage);
     joinWalletBtn->setStyleSheet("background-color: #2e7d5e; color: white; font-weight: bold; "
-                                 "border-radius: 12px; padding: 6px 16px;");
+        "border-radius: 12px; padding: 6px 16px;");
     joinLayout->addWidget(joinLabel);
     joinLayout->addWidget(joinLinkEdit, 1);
     joinLayout->addWidget(joinWalletBtn);
     familyLayout->addLayout(joinLayout);
 
-    QLabel *walletsTitle = new QLabel("Мои кошельки", familyPage);
+    QLabel* walletsTitle = new QLabel("Мои кошельки", familyPage);
     walletsTitle->setStyleSheet("color: #2e7d5e; font-size: 16px; font-weight: 700;");
     familyLayout->addWidget(walletsTitle);
 
@@ -433,6 +439,22 @@ secondwindow::secondwindow(int userId, QString userLogin, QWidget* parent)
     membersList->setStyleSheet("background-color: white; border: 2px solid #2e7d5e; padding: 8px;");
     familyLayout->addWidget(membersList, 1);
 
+    QHBoxLayout* manageLayout = new QHBoxLayout();
+    makeAdminBtn = new QPushButton("Сделать админом", familyPage);
+    makeAdminBtn->setStyleSheet("background-color: #2e7d5e; color: white; font-weight: bold; "
+        "border-radius: 12px; padding: 6px 16px;");
+    removeAdminBtn = new QPushButton("Снять админа", familyPage);
+    removeAdminBtn->setStyleSheet("background-color: #e6a700; color: white; font-weight: bold; "
+        "border-radius: 12px; padding: 6px 16px;");
+    deleteWalletBtn = new QPushButton("Удалить кошелёк", familyPage);
+    deleteWalletBtn->setStyleSheet("background-color: #d14545; color: white; font-weight: bold; "
+        "border-radius: 12px; padding: 6px 16px;");
+    manageLayout->addWidget(makeAdminBtn);
+    manageLayout->addWidget(removeAdminBtn);
+    manageLayout->addWidget(deleteWalletBtn);
+    manageLayout->addStretch();
+    familyLayout->addLayout(manageLayout);
+
     familyStatus = new QLabel(familyPage);
     familyStatus->setVisible(false);
     familyStatus->setWordWrap(true);
@@ -444,6 +466,9 @@ secondwindow::secondwindow(int userId, QString userLogin, QWidget* parent)
     connect(copyLinkBtn, &QPushButton::clicked, this, &secondwindow::on_copy_invite_clicked);
     connect(joinWalletBtn, &QPushButton::clicked, this, &secondwindow::on_join_wallet_clicked);
     connect(walletList, &QListWidget::itemSelectionChanged, this, &secondwindow::on_wallet_selected);
+    connect(makeAdminBtn, &QPushButton::clicked, this, &secondwindow::on_make_admin_clicked);
+    connect(removeAdminBtn, &QPushButton::clicked, this, &secondwindow::on_remove_admin_clicked);
+    connect(deleteWalletBtn, &QPushButton::clicked, this, &secondwindow::on_delete_wallet_clicked);
 
     stackedWidget->addWidget(mainPage);
     stackedWidget->addWidget(limitPage);
@@ -481,13 +506,185 @@ secondwindow::secondwindow(int userId, QString userLogin, QWidget* parent)
         this->showNormal();
         this->raise();
         this->activateWindow();
-    });
+        });
 
     reminderTimer = new QTimer(this);
     connect(reminderTimer, &QTimer::timeout, this, &secondwindow::checkReminder);
     reminderTimer->start(60 * 1000);
 
     reloadFamilyWallets();
+}
+
+bool secondwindow::isWalletAdmin(int walletId) const
+{
+    if (walletId <= 0)
+        return true;
+    QSqlQuery q;
+    q.prepare("SELECT role FROM wallet_members WHERE wallet_id = ? AND user_id = ?");
+    q.addBindValue(walletId);
+    q.addBindValue(m_userId);
+    if (q.exec() && q.next())
+        return q.value(0).toString() == "admin";
+    return false;
+}
+
+bool secondwindow::currentUserIsAdmin() const
+{
+    return isWalletAdmin(m_walletId);
+}
+
+void secondwindow::updateRoleButtons()
+{
+    bool admin = currentUserIsAdmin();
+    if (saveLimitBtn)    saveLimitBtn->setEnabled(admin);
+    if (makeAdminBtn)    makeAdminBtn->setEnabled(admin && m_walletId > 0);
+    if (removeAdminBtn)  removeAdminBtn->setEnabled(admin && m_walletId > 0);
+    if (deleteWalletBtn) deleteWalletBtn->setEnabled(admin && m_walletId > 0);
+}
+
+void secondwindow::on_make_admin_clicked()
+{
+    if (m_walletId <= 0) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Выберите кошелёк");
+        familyStatus->setVisible(true);
+        return;
+    }
+    if (!currentUserIsAdmin()) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Ошибка 403: назначать админа может только админ");
+        familyStatus->setVisible(true);
+        return;
+    }
+
+    QListWidgetItem* item = membersList->currentItem();
+    if (!item) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Выберите участника в списке");
+        familyStatus->setVisible(true);
+        return;
+    }
+
+    int targetUserId = item->data(Qt::UserRole).toInt();
+    if (targetUserId == m_userId) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Вы уже админ");
+        familyStatus->setVisible(true);
+        return;
+    }
+
+    QSqlQuery q;
+    q.prepare("UPDATE wallet_members SET role = 'admin' WHERE wallet_id = ? AND user_id = ?");
+    q.addBindValue(m_walletId);
+    q.addBindValue(targetUserId);
+    if (q.exec()) {
+        familyStatus->setStyleSheet("color: #2e7d5e; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Участник назначен админом");
+        familyStatus->setVisible(true);
+        on_wallet_selected();
+    }
+    else {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Ошибка: " + q.lastError().text());
+        familyStatus->setVisible(true);
+    }
+}
+
+void secondwindow::on_remove_admin_clicked()
+{
+    if (m_walletId <= 0) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Выберите кошелёк");
+        familyStatus->setVisible(true);
+        return;
+    }
+    if (!currentUserIsAdmin()) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Ошибка 403: снимать админа может только админ");
+        familyStatus->setVisible(true);
+        return;
+    }
+
+    QListWidgetItem* item = membersList->currentItem();
+    if (!item) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Выберите участника в списке");
+        familyStatus->setVisible(true);
+        return;
+    }
+
+    int targetUserId = item->data(Qt::UserRole).toInt();
+    if (targetUserId == m_userId) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Нельзя снять права с самого себя");
+        familyStatus->setVisible(true);
+        return;
+    }
+
+    QSqlQuery ownerQ;
+    ownerQ.prepare("SELECT owner_id FROM wallets WHERE id = ?");
+    ownerQ.addBindValue(m_walletId);
+    ownerQ.exec();
+    if (ownerQ.next() && ownerQ.value(0).toInt() == targetUserId) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Нельзя снять права с создателя кошелька");
+        familyStatus->setVisible(true);
+        return;
+    }
+
+    QSqlQuery q;
+    q.prepare("UPDATE wallet_members SET role = 'member' WHERE wallet_id = ? AND user_id = ?");
+    q.addBindValue(m_walletId);
+    q.addBindValue(targetUserId);
+    if (q.exec()) {
+        familyStatus->setStyleSheet("color: #2e7d5e; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Права админа сняты");
+        familyStatus->setVisible(true);
+        on_wallet_selected();
+    }
+    else {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Ошибка: " + q.lastError().text());
+        familyStatus->setVisible(true);
+    }
+}
+
+void secondwindow::on_delete_wallet_clicked()
+{
+    if (m_walletId <= 0) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Выберите кошелёк");
+        familyStatus->setVisible(true);
+        return;
+    }
+    if (!currentUserIsAdmin()) {
+        familyStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        familyStatus->setText("Ошибка 403: удалять кошелёк может только админ");
+        familyStatus->setVisible(true);
+        return;
+    }
+    if (QMessageBox::question(this, "Удаление",
+        "Удалить кошелёк «" + m_walletName + "» со всеми тратами?",
+        QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
+        return;
+
+    QSqlQuery q;
+    q.prepare("DELETE FROM spending WHERE wallet_id = ?");
+    q.addBindValue(m_walletId); q.exec();
+    q.prepare("DELETE FROM wallet_members WHERE wallet_id = ?");
+    q.addBindValue(m_walletId); q.exec();
+    q.prepare("DELETE FROM wallets WHERE id = ?");
+    q.addBindValue(m_walletId); q.exec();
+
+    m_walletId = 0;
+    m_walletName.clear();
+    updateActiveWalletLabel();
+    reloadFamilyWallets();
+    on_reload_clicked();
+
+    familyStatus->setStyleSheet("color: #2e7d5e; font-size: 14px; font-weight: 500;");
+    familyStatus->setText("Кошелёк удалён");
+    familyStatus->setVisible(true);
 }
 
 void secondwindow::on_create_wallet_clicked()
@@ -518,7 +715,7 @@ void secondwindow::on_create_wallet_clicked()
 
     int walletId = query.lastInsertId().toInt();
     QSqlQuery member;
-    member.prepare("INSERT INTO wallet_members(wallet_id, user_id) VALUES(?, ?)");
+    member.prepare("INSERT INTO wallet_members(wallet_id, user_id, role) VALUES(?, ?, 'admin')");
     member.addBindValue(walletId);
     member.addBindValue(m_userId);
     if (!member.exec()) {
@@ -574,7 +771,7 @@ void secondwindow::on_join_wallet_clicked()
     }
 
     QSqlQuery member;
-    member.prepare("INSERT INTO wallet_members(wallet_id, user_id) VALUES(?, ?)");
+    member.prepare("INSERT INTO wallet_members(wallet_id, user_id, role) VALUES(?, ?, 'member')");
     member.addBindValue(walletId);
     member.addBindValue(m_userId);
     if (!member.exec()) {
@@ -610,10 +807,11 @@ void secondwindow::on_copy_invite_clicked()
 
 void secondwindow::on_wallet_selected()
 {
-    QListWidgetItem *item = walletList->currentItem();
+    QListWidgetItem* item = walletList->currentItem();
     membersList->clear();
     if (!item) {
         membersTitle->setText("Участники");
+        updateRoleButtons();
         return;
     }
 
@@ -632,8 +830,9 @@ void secondwindow::on_wallet_selected()
     }
 
     QSqlQuery query;
-    query.prepare("SELECT u.id, u.login, IFNULL(u.name, '') FROM wallet_members m "
-                  "JOIN users u ON u.id = m.user_id WHERE m.wallet_id = ? ORDER BY u.id");
+    query.prepare("SELECT u.id, u.login, IFNULL(u.name, ''), IFNULL(m.role, 'member') "
+        "FROM wallet_members m "
+        "JOIN users u ON u.id = m.user_id WHERE m.wallet_id = ? ORDER BY u.id");
     query.addBindValue(walletId);
     query.exec();
 
@@ -642,15 +841,23 @@ void secondwindow::on_wallet_selected()
         int id = query.value(0).toInt();
         QString login = query.value(1).toString();
         QString name = query.value(2).toString().trimmed();
+        QString role = query.value(3).toString();
         if (name.isEmpty())
             name = login;
         QString text = name + " (" + login + ")";
         if (id == ownerId)
             text += " — создатель";
-        membersList->addItem(text);
+        if (role == "admin")
+            text += " [админ]";
+        else
+            text += " [участник]";
+        QListWidgetItem* it = new QListWidgetItem(text);
+        it->setData(Qt::UserRole, id);
+        membersList->addItem(it);
         ++count;
     }
     membersTitle->setText(QString("Участники (%1)").arg(count));
+    updateRoleButtons();
 }
 
 void secondwindow::reloadFamilyWallets(int selectId)
@@ -663,10 +870,10 @@ void secondwindow::reloadFamilyWallets(int selectId)
 
     QSqlQuery query;
     query.prepare("SELECT w.id, w.name, w.invite_token, w.owner_id, "
-                  "(SELECT COUNT(*) FROM wallet_members wm WHERE wm.wallet_id = w.id) "
-                  "FROM wallets w "
-                  "JOIN wallet_members m ON m.wallet_id = w.id "
-                  "WHERE m.user_id = ? ORDER BY w.id");
+        "(SELECT COUNT(*) FROM wallet_members wm WHERE wm.wallet_id = w.id) "
+        "FROM wallets w "
+        "JOIN wallet_members m ON m.wallet_id = w.id "
+        "WHERE m.user_id = ? ORDER BY w.id");
     query.addBindValue(m_userId);
     query.exec();
 
@@ -677,7 +884,7 @@ void secondwindow::reloadFamilyWallets(int selectId)
         int ownerId = query.value(3).toInt();
         int count = query.value(4).toInt();
 
-        QListWidgetItem *item = new QListWidgetItem(QString("%1  —  %2 чел.").arg(name).arg(count));
+        QListWidgetItem* item = new QListWidgetItem(QString("%1  —  %2 чел.").arg(name).arg(count));
         item->setData(Qt::UserRole, id);
         item->setData(Qt::UserRole + 1, token);
         item->setData(Qt::UserRole + 2, ownerId);
@@ -699,13 +906,14 @@ void secondwindow::reloadFamilyWallets(int selectId)
         m_walletId = 0;
         m_walletName.clear();
         updateActiveWalletLabel();
+        updateRoleButtons();
         on_reload_clicked();
         return;
     }
     on_wallet_selected();
 }
 
-QString secondwindow::extractInviteToken(const QString &input) const
+QString secondwindow::extractInviteToken(const QString& input) const
 {
     QString text = input.trimmed();
     const QString marker = "mywallet://join/";
@@ -725,7 +933,7 @@ QString secondwindow::extractInviteToken(const QString &input) const
     return text.trimmed();
 }
 
-QString secondwindow::spendingWhere(const QString &alias) const
+QString secondwindow::spendingWhere(const QString& alias) const
 {
     const QString column = alias.isEmpty() ? QString() : alias + ".";
     if (m_walletId > 0)
@@ -733,7 +941,7 @@ QString secondwindow::spendingWhere(const QString &alias) const
     return "(" + column + "wallet_id IS NULL OR " + column + "wallet_id = 0) AND " + column + "user_id = ?";
 }
 
-void secondwindow::bindSpendingScope(QSqlQuery &query) const
+void secondwindow::bindSpendingScope(QSqlQuery& query) const
 {
     query.addBindValue(m_walletId > 0 ? m_walletId : m_userId);
 }
@@ -759,6 +967,13 @@ void secondwindow::attachPersonalSpending(int walletId)
 
 void secondwindow::on_save_limit_clicked()
 {
+    if (m_walletId > 0 && !currentUserIsAdmin()) {
+        limitsStatus->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500;");
+        limitsStatus->setText("Ошибка 403: изменять лимиты может только админ кошелька");
+        limitsStatus->setVisible(true);
+        return;
+    }
+
     QSqlQuery query;
     double summ = enterSummLimit->text().toDouble();
     QString category = categoryBoxLimit->currentData().toString();
@@ -785,24 +1000,37 @@ void secondwindow::on_save_limit_clicked()
     enterSummLimit->clear();
     on_reload_limits_clicked();
 }
-
 void secondwindow::on_reload_limits_clicked()
 {
     limitsList->clear();
     QSqlQuery query;
-    query.prepare("SELECT id, summ,category FROM limits WHERE user_id=?");
-    query.addBindValue(m_userId);
+
+    if (m_walletId > 0) {
+        query.prepare(
+            "SELECT l.id, l.summ, l.category, l.user_id "
+            "FROM limits l "
+            "JOIN wallet_members wm ON wm.user_id = l.user_id "
+            "WHERE wm.wallet_id = ? "
+            "ORDER BY l.id");
+        query.addBindValue(m_walletId);
+    }
+    else {
+        query.prepare("SELECT id, summ, category, user_id FROM limits WHERE user_id = ?");
+        query.addBindValue(m_userId);
+    }
     query.exec();
 
     while (query.next()) {
         int id = query.value(0).toInt();
         double summ = query.value(1).toDouble();
         QString code = query.value(2).toString();
+        int limitOwnerId = query.value(3).toInt();
         QString categoryName = returnCategory(code);
+
         QProgressBar* progresBar = new QProgressBar();
         QSqlQuery query2;
         query2.prepare("SELECT COALESCE(SUM(ABS(summ)), 0) FROM spending WHERE " + spendingWhere() +
-                       " AND category = ? AND date LIKE ? AND type = 0");
+            " AND category = ? AND date LIKE ? AND type = 0");
         bindSpendingScope(query2);
         query2.addBindValue(code);
         query2.addBindValue(QDate::currentDate().toString("yyyy-MM") + "-%");
@@ -817,37 +1045,30 @@ void secondwindow::on_reload_limits_clicked()
         progresBar->setTextVisible(true);
 
         QString color;
-        if (procent >= 100) {
-            color = "#d14545";
-        }
-        else if (procent >= 80) {
-            color = "#e6a700";
-        }
-        else {
-            color = "#2e7d5e";
-        }
+        if (procent >= 100) color = "#d14545";
+        else if (procent >= 80) color = "#e6a700";
+        else color = "#2e7d5e";
 
         progresBar->setStyleSheet(QString(
-                                      "QProgressBar {"
-                                      "    border: 1px solid #ccc;"
-                                      "    border-radius: 6px;"
-                                      "    background: #f0f0f0;"
-                                      "    text-align: center;"
-                                      "    color: %1;"
-                                      "    font-weight: bold;"
-                                      "}"
-                                      "QProgressBar::chunk {"
-                                      "    background-color: %1;"
-                                      "    border-radius: 6px;"
-                                      "}"
-                                      ).arg(color));
+            "QProgressBar { border: 1px solid #ccc; border-radius: 6px; background: #f0f0f0;"
+            " text-align: center; color: %1; font-weight: bold; }"
+            "QProgressBar::chunk { background-color: %1; border-radius: 6px; }").arg(color));
+
         QListWidgetItem* item = new QListWidgetItem(limitsList);
 
         QString text = QString("%1: %2 / %3  (%4%)")
-                           .arg(categoryName)
-                           .arg(allSumm, 0, 'f', 2)
-                           .arg(summ, 0, 'f', 2)
-                           .arg(procent);
+            .arg(categoryName)
+            .arg(allSumm, 0, 'f', 2)
+            .arg(summ, 0, 'f', 2)
+            .arg(procent);
+
+        if (m_walletId > 0 && limitOwnerId != m_userId) {
+            QSqlQuery uq;
+            uq.prepare("SELECT IFNULL(NULLIF(name,''), login) FROM users WHERE id = ?");
+            uq.addBindValue(limitOwnerId);
+            if (uq.exec() && uq.next())
+                text += "  — " + uq.value(0).toString();
+        }
 
         QLabel* label = new QLabel(text);
         item->setData(Qt::UserRole, id);
@@ -856,7 +1077,6 @@ void secondwindow::on_reload_limits_clicked()
         rowLayout->addWidget(label);
         rowLayout->addWidget(progresBar);
 
-        item->setData(Qt::UserRole, id);
         item->setSizeHint(row->sizeHint());
         limitsList->addItem(item);
         limitsList->setItemWidget(item, row);
@@ -936,7 +1156,7 @@ void secondwindow::on_pushButton_clicked()
 
     QSqlQuery query3;
     query3.prepare("SELECT COALESCE(SUM(ABS(summ)), 0) FROM spending WHERE " + spendingWhere() +
-                   " AND category = ? AND date LIKE ? AND type = 0");
+        " AND category = ? AND date LIKE ? AND type = 0");
     bindSpendingScope(query3);
     query3.addBindValue(categoryCode);
     query3.addBindValue(QDate::currentDate().toString("yyyy-MM") + "-%");
@@ -993,14 +1213,14 @@ void secondwindow::on_reload_clicked()
     list->clear();
     QSqlQuery query;
     query.prepare("SELECT s.id, s.date, s.summ, s.comment, s.type, s.category, IFNULL(u.name, ''), u.login "
-                  "FROM spending s LEFT JOIN users u ON u.id = s.user_id WHERE " + spendingWhere("s") +
-                  " ORDER BY s.date DESC");
+        "FROM spending s LEFT JOIN users u ON u.id = s.user_id WHERE " + spendingWhere("s") +
+        " ORDER BY s.date DESC");
     bindSpendingScope(query);
     query.exec();
 
     QSqlQuery query2;
     query2.prepare("SELECT id, date, summ, comment, type, category FROM spending WHERE " + spendingWhere() +
-                   " AND date LIKE ?");
+        " AND date LIKE ?");
 
     bindSpendingScope(query2);
     query2.addBindValue(QDate::currentDate().toString("yyyy-MM") + "-%");
@@ -1022,7 +1242,7 @@ void secondwindow::on_reload_clicked()
         QListWidgetItem* item = new QListWidgetItem();
         item->setData(Qt::UserRole, id);
         QString text = "Дата: " + date + " Сумма: " + QString::number(summ) +
-                       " Комментарий: " + comment + " Категория: " + category;
+            " Комментарий: " + comment + " Категория: " + category;
         if (m_walletId > 0 && !who.isEmpty())
             text += "  Кто: " + who;
         item->setText(text);
@@ -1045,7 +1265,8 @@ void secondwindow::on_reload_clicked()
         endSumm += summ;
         if (type == 1) {
             doxodSum += summ;
-        } else {
+        }
+        else {
             rasxodSum += summ;
         }
     }
@@ -1054,7 +1275,6 @@ void secondwindow::on_reload_clicked()
     rasxod->setText(QString::number(rasxodSum));
     doxod->setText(QString::number(doxodSum));
 }
-
 
 void secondwindow::on_search_cliked()
 {
@@ -1068,8 +1288,8 @@ void secondwindow::on_search_cliked()
     list->clear();
     QSqlQuery query;
     query.prepare("SELECT s.id, s.date, s.summ, s.comment, s.type, s.category, IFNULL(u.name, ''), u.login "
-                  "FROM spending s LEFT JOIN users u ON u.id = s.user_id WHERE " + spendingWhere("s") +
-                  " AND (s.comment=? OR s.summ=?) ORDER BY s.date DESC");
+        "FROM spending s LEFT JOIN users u ON u.id = s.user_id WHERE " + spendingWhere("s") +
+        " AND (s.comment=? OR s.summ=?) ORDER BY s.date DESC");
     bindSpendingScope(query);
     query.addBindValue(comment);
     query.addBindValue(comment.toDouble());
@@ -1140,7 +1360,8 @@ void secondwindow::on_reload_2_clicked()
         query.prepare("DELETE FROM spending WHERE id = ? AND wallet_id = ?");
         query.addBindValue(id);
         query.addBindValue(m_walletId);
-    } else {
+    }
+    else {
         query.prepare("DELETE FROM spending WHERE id = ? AND user_id = ?");
         query.addBindValue(id);
         query.addBindValue(m_userId);
@@ -1178,8 +1399,8 @@ void secondwindow::on_save_reminder_clicked()
 
     if (query.exec()) {
         reminderStatus->setText(m_reminderEnabled
-                                    ? "Напоминание включено на " + m_reminderTimeValue.toString("HH:mm")
-                                    : "Напоминание отключено");
+            ? "Напоминание включено на " + m_reminderTimeValue.toString("HH:mm")
+            : "Напоминание отключено");
         reminderStatus->setStyleSheet("color: #2e7d5e; font-size: 14px; font-weight: 500;");
         reminderStatus->setVisible(true);
     }
@@ -1210,8 +1431,8 @@ void secondwindow::on_reload_reminder_clicked()
     reminderTime->setTime(m_reminderTimeValue);
 
     reminderStatus->setText(m_reminderEnabled
-                                ? "Напоминание включено на " + m_reminderTimeValue.toString("HH:mm")
-                                : "Напоминание отключено");
+        ? "Напоминание включено на " + m_reminderTimeValue.toString("HH:mm")
+        : "Напоминание отключено");
     reminderStatus->setStyleSheet("color: #2e7d5e; font-size: 14px; font-weight: 500;");
     reminderStatus->setVisible(true);
 }

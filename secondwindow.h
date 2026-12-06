@@ -49,75 +49,86 @@ private slots:
     void on_copy_invite_clicked();
     void on_wallet_selected();
     void reloadFamilyWallets(int selectId = -1);
-    QString extractInviteToken(const QString &input) const;
-    QString spendingWhere(const QString &alias = QString()) const;
-    void bindSpendingScope(QSqlQuery &query) const;
+    QString extractInviteToken(const QString& input) const;
+    QString spendingWhere(const QString& alias = QString()) const;
+    void bindSpendingScope(QSqlQuery& query) const;
     void updateActiveWalletLabel();
     void attachPersonalSpending(int walletId);
+
+    bool isWalletAdmin(int walletId) const;
+    bool currentUserIsAdmin() const;
+    void on_delete_wallet_clicked();
+    void on_make_admin_clicked();
+    void on_remove_admin_clicked();
+    void updateRoleButtons();
 
 private:
     int m_userId;
     int m_walletId;
     QString m_userLogin;
     QString m_walletName;
-    QLabel *activeWalletLabel;
+    QLabel* activeWalletLabel;
 
-    QListWidget *list;
-    QLineEdit *enterSumm;
-    QLineEdit *etnerText;
-    QDateEdit *enterDate;
-    QPushButton *pushButton;
-    QPushButton *reload;
-    QPushButton *reload_2;
-    QLabel *balance;
-    QLabel *rasxod;
-    QLabel *doxod;
-    QStatusBar *statusbar;
-    QLabel *status;
-    redactor *editor;
+    QListWidget* list;
+    QLineEdit* enterSumm;
+    QLineEdit* etnerText;
+    QDateEdit* enterDate;
+    QPushButton* pushButton;
+    QPushButton* reload;
+    QPushButton* reload_2;
+    QLabel* balance;
+    QLabel* rasxod;
+    QLabel* doxod;
+    QStatusBar* statusbar;
+    QLabel* status;
+    redactor* editor;
     QSqlDatabase db;
-    QLineEdit *enterSearch;
-    QPushButton *searchButton;
-    QComboBox *categoryBox;
-    QMessageBox *messageBox;
-    QStackedWidget *stackedWidget;
-    QWidget *sidebar;
+    QLineEdit* enterSearch;
+    QPushButton* searchButton;
+    QComboBox* categoryBox;
+    QMessageBox* messageBox;
+    QStackedWidget* stackedWidget;
+    QWidget* sidebar;
 
-    QLineEdit *enterSummLimit;
-    QComboBox *categoryBoxLimit;
-    QListWidget *limitsList;
-    QLabel *limitsStatus;
-    QPushButton *saveLimitBtn;
-    QPushButton *reloadLimitBtn;
-    QWidget *mainPage;
-    QWidget *limitPage;
+    QLineEdit* enterSummLimit;
+    QComboBox* categoryBoxLimit;
+    QListWidget* limitsList;
+    QLabel* limitsStatus;
+    QPushButton* saveLimitBtn;
+    QPushButton* reloadLimitBtn;
+    QWidget* mainPage;
+    QWidget* limitPage;
 
-    QPushButton *mainPage_button;
-    QPushButton *limitPage_button;
+    QPushButton* mainPage_button;
+    QPushButton* limitPage_button;
 
-    QWidget *reminderPage;
-    QPushButton *reminderPage_button;
-    QCheckBox *reminderCheck;
-    QTimeEdit *reminderTime;
-    QPushButton *saveReminderBtn;
-    QPushButton *reloadReminderBtn;
-    QLabel *reminderStatus;
-    QTimer *reminderTimer;
+    QWidget* reminderPage;
+    QPushButton* reminderPage_button;
+    QCheckBox* reminderCheck;
+    QTimeEdit* reminderTime;
+    QPushButton* saveReminderBtn;
+    QPushButton* reloadReminderBtn;
+    QLabel* reminderStatus;
+    QTimer* reminderTimer;
     bool m_reminderEnabled;
     QTime m_reminderTimeValue;
     QDate m_lastReminderDate;
 
-    QSystemTrayIcon *trayIcon;
+    QSystemTrayIcon* trayIcon;
 
-    QWidget *familyPage;
-    QPushButton *familyPage_button;
-    QLineEdit *walletNameEdit;
-    QLineEdit *inviteLinkEdit;
-    QLineEdit *joinLinkEdit;
-    QListWidget *walletList;
-    QListWidget *membersList;
-    QLabel *membersTitle;
-    QLabel *familyStatus;
+    QWidget* familyPage;
+    QPushButton* familyPage_button;
+    QLineEdit* walletNameEdit;
+    QLineEdit* inviteLinkEdit;
+    QLineEdit* joinLinkEdit;
+    QListWidget* walletList;
+    QListWidget* membersList;
+    QLabel* membersTitle;
+    QLabel* familyStatus;
+
+    QPushButton* makeAdminBtn;
+    QPushButton* removeAdminBtn;
+    QPushButton* deleteWalletBtn;
 };
 
 #endif // SECONDWINDOW_H

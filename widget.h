@@ -27,6 +27,7 @@ private:
     int userId;
     QString userLogin;
     QLineEdit *lineEditLogin;
+    QLineEdit *lineEditName;
     QLabel *error;
     QLineEdit *lineEditPassword;
     QPushButton *pushButton;

@@ -16,6 +16,14 @@
 #include <redactor.h>
 #include <QStackedWidget>
 #include <QDateEdit>
+#include <QCheckBox>
+#include <QTimeEdit>
+#include <QTimer>
+#include <QTime>
+#include <QDoubleValidator>
+#include <QSystemTrayIcon>
+#include <QIcon>
+
 class secondwindow : public QMainWindow
 {
     Q_OBJECT
@@ -33,21 +41,34 @@ private slots:
     void on_save_limit_clicked();
     void on_reload_limits_clicked();
     QString returnCategory(QString category);
+    void on_save_reminder_clicked();
+    void on_reload_reminder_clicked();
+    void checkReminder();
+    void on_create_wallet_clicked();
+    void on_join_wallet_clicked();
+    void on_copy_invite_clicked();
+    void on_wallet_selected();
+    void reloadFamilyWallets(int selectId = -1);
+    QString extractInviteToken(const QString &input) const;
+    QString spendingWhere(const QString &alias = QString()) const;
+    void bindSpendingScope(QSqlQuery &query) const;
+    void updateActiveWalletLabel();
+    void attachPersonalSpending(int walletId);
 
 private:
     int m_userId;
+    int m_walletId;
     QString m_userLogin;
+    QString m_walletName;
+    QLabel *activeWalletLabel;
 
     QListWidget *list;
     QLineEdit *enterSumm;
     QLineEdit *etnerText;
-    //QLineEdit *enterDate;
     QDateEdit *enterDate;
-
     QPushButton *pushButton;
     QPushButton *reload;
     QPushButton *reload_2;
-
     QLabel *balance;
     QLabel *rasxod;
     QLabel *doxod;
@@ -73,6 +94,30 @@ private:
 
     QPushButton *mainPage_button;
     QPushButton *limitPage_button;
+
+    QWidget *reminderPage;
+    QPushButton *reminderPage_button;
+    QCheckBox *reminderCheck;
+    QTimeEdit *reminderTime;
+    QPushButton *saveReminderBtn;
+    QPushButton *reloadReminderBtn;
+    QLabel *reminderStatus;
+    QTimer *reminderTimer;
+    bool m_reminderEnabled;
+    QTime m_reminderTimeValue;
+    QDate m_lastReminderDate;
+
+    QSystemTrayIcon *trayIcon;
+
+    QWidget *familyPage;
+    QPushButton *familyPage_button;
+    QLineEdit *walletNameEdit;
+    QLineEdit *inviteLinkEdit;
+    QLineEdit *joinLinkEdit;
+    QListWidget *walletList;
+    QListWidget *membersList;
+    QLabel *membersTitle;
+    QLabel *familyStatus;
 };
 
 #endif // SECONDWINDOW_H

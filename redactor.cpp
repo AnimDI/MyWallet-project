@@ -6,8 +6,8 @@
 #include <QSqlQuery>
 #include <QDebug>
 
-redactor::redactor(int userId, int recordId, QWidget *parent)
-    : QDialog(parent), m_userId(userId), m_recordId(recordId)
+redactor::redactor(int userId, int recordId, int walletId, QWidget *parent)
+    : QDialog(parent), m_userId(userId), m_recordId(recordId), m_walletId(walletId)
 {
     setWindowTitle("Редактирование");
     setFixedSize(600, 400);
@@ -69,9 +69,12 @@ redactor::redactor(int userId, int recordId, QWidget *parent)
     mainLayout->addWidget(categoryLabel,3,0);
     mainLayout->addWidget(categoryBox,3,1);
     QSqlQuery query;
-    query.prepare("SELECT date, summ, comment, type, category FROM spending WHERE id = ? AND user_id = ?");
+    if (m_walletId > 0)
+        query.prepare("SELECT date, summ, comment, type, category FROM spending WHERE id = ? AND wallet_id = ?");
+    else
+        query.prepare("SELECT date, summ, comment, type, category FROM spending WHERE id = ? AND user_id = ?");
     query.addBindValue(m_recordId);
-    query.addBindValue(m_userId);
+    query.addBindValue(m_walletId > 0 ? m_walletId : m_userId);
 
     if (query.exec() && query.next()) {
         QDate d = QDate::fromString(query.value(0).toString(), "yyyy-MM-dd");
@@ -128,18 +131,19 @@ void redactor::on_saveButton_clicked()
             insertCat.exec();
         }
     }
-    if (summ > 0) {
-        query.prepare("UPDATE spending SET summ = ?, type = 1, date = ?, comment = ?, category = ? WHERE id = ? AND user_id = ?");
+    if (m_walletId > 0) {
+        query.prepare("UPDATE spending SET summ = ?, type = ?, date = ?, comment = ?, category = ? WHERE id = ? AND wallet_id = ?");
     } else {
-        query.prepare("UPDATE spending SET summ = ?, type = 0, date = ?, comment = ?, category = ? WHERE id = ? AND user_id = ?");
+        query.prepare("UPDATE spending SET summ = ?, type = ?, date = ?, comment = ?, category = ? WHERE id = ? AND user_id = ?");
     }
 
     query.addBindValue(summ);
+    query.addBindValue(summ > 0 ? 1 : 0);
     query.addBindValue(date);
     query.addBindValue(comment);
     query.addBindValue(categoryCode);
     query.addBindValue(m_recordId);
-    query.addBindValue(m_userId);
+    query.addBindValue(m_walletId > 0 ? m_walletId : m_userId);
 
     if (query.exec()) {
         accept();

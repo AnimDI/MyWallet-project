@@ -95,6 +95,38 @@ Widget::Widget(QWidget *parent)
     horizontalLayout_5->addWidget(lineEditPassword);
     verticalLayout->addLayout(horizontalLayout_5);
 
+    QHBoxLayout *nameLayout = new QHBoxLayout();
+    QLabel *nameLabel = new QLabel("Имя:");
+    nameLabel->setStyleSheet(
+        "QLabel {"
+        "    color: #2e7d5e;"
+        "    font-family: 'Segoe UI', 'Arial', sans-serif;"
+        "    font-size: 16px;"
+        "    font-weight: 700;"
+        "    background-color: transparent;"
+        "}"
+        );
+    lineEditName = new QLineEdit();
+    lineEditName->setPlaceholderText("для регистрации");
+    lineEditName->setStyleSheet(
+        "QLineEdit {"
+        "    background-color: white;"
+        "    color: #1a3b2e;"
+        "    font-family: 'Segoe UI', 'Arial', sans-serif;"
+        "    font-size: 13px;"
+        "    font-weight: 500;"
+        "    border: 1.5px solid #2e7d5e;"
+        "    border-radius: 18px;"
+        "    padding: 4px 10px;"
+        "    min-width: 140px;"
+        "    min-height: 8px;"
+        "    max-height: 24px;"
+        "}"
+        );
+    nameLayout->addWidget(nameLabel);
+    nameLayout->addWidget(lineEditName);
+    verticalLayout->addLayout(nameLayout);
+
     QHBoxLayout *horizontalLayout_3 = new QHBoxLayout();
     horizontalLayout_3->setStretch(0, 0);
     horizontalLayout_3->setStretch(1, 1);
@@ -176,7 +208,8 @@ Widget::Widget(QWidget *parent)
     }
 
     query = new QSqlQuery(db);
-    query->exec("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, login TEXT, password TEXT);");
+    query->exec("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, login TEXT, password TEXT, name TEXT);");
+    query->exec("ALTER TABLE users ADD COLUMN name TEXT");
     query->exec("CREATE TABLE IF NOT EXISTS spending(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, summ DOUBLE, type BOOLEAN, date TEXT, comment TEXT,category TEXT FOREIGN KEY(user_id) REFERENCES users(id));");
 
     userId = -1;
@@ -215,44 +248,55 @@ void Widget::button_loginClick()
             //window2.show();
 
         } else {
+            error->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500; margin-top: 15px;");
             error->setText("Пользователь не найден или не верный пароль");
             error->setVisible(true);
         }
+    } else {
+        error->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500; margin-top: 15px;");
+        error->setText("Пользователь не найден или не верный пароль");
+        error->setVisible(true);
     }
 }
 void Widget::button_regClick()
 {
-    QString login = lineEditLogin->text();
+    QString login = lineEditLogin->text().trimmed();
     QString password = lineEditPassword->text();
+    QString name = lineEditName->text().trimmed();
 
-    if (login.isEmpty() || password.isEmpty()) {
-        error->setText("Заполните логин и пароль");
+    if (login.isEmpty() || password.isEmpty() || name.isEmpty()) {
+        error->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500; margin-top: 15px;");
+        error->setText("Заполните логин, пароль и имя");
         error->setVisible(true);
         return;
     }
 
     QSqlQuery query;
 
-    query.prepare("SELECT login FROM userd WHERE login=?");
+    query.prepare("SELECT login FROM users WHERE login=?");
     query.addBindValue(login);
-    if(query.exec()){
-        if(query.next()){
-            error->setText("Данный логин уже используется");
-            error->setVisible(true);
-            return;
-        }
-
+    if(query.exec() && query.next()){
+        error->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500; margin-top: 15px;");
+        error->setText("Данный логин уже используется");
+        error->setVisible(true);
+        return;
     }
 
-
-
-    query.prepare("INSERT INTO users (login, password) VALUES (?, ?)");
+    query.prepare("INSERT INTO users (login, password, name) VALUES (?, ?, ?)");
     query.addBindValue(login);
     query.addBindValue(password);
+    query.addBindValue(name);
 
     if (query.exec()) {
-
         lineEditLogin->clear();
         lineEditPassword->clear();
+        lineEditName->clear();
+        error->setStyleSheet("color: #2e7d5e; font-size: 14px; font-weight: 500; margin-top: 15px;");
+        error->setText("Аккаунт создан. Войдите в аккаунт");
+        error->setVisible(true);
+    } else {
+        error->setStyleSheet("color: #d14545; font-size: 14px; font-weight: 500; margin-top: 15px;");
+        error->setText("Ошибка регистрации");
+        error->setVisible(true);
     }
 }

@@ -15,7 +15,7 @@ class redactor : public QDialog
     Q_OBJECT
 
 public:
-    explicit redactor(int userId, int recordId, QWidget *parent = nullptr);
+    explicit redactor(int userId, int recordId, int walletId = 0, QWidget *parent = nullptr);
     ~redactor();
 
 private slots:
@@ -24,6 +24,7 @@ private slots:
 private:
     int m_userId;
     int m_recordId;
+    int m_walletId;
 
     //QLineEdit *enterDate;
     QDateEdit *enterDate;
